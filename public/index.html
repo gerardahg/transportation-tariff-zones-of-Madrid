@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zonas Tarifarias de la Comunidad de Madrid</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.css" />
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <!--Librearias de leaflet-->
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script> <!--Libreria de turf (para ver en que zona cae un puntero)-->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!--Libreria de chart.js, gráfica los datos de la BD-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!--Libreria para notificaciones cuando haces login, register, etc.-->
+    <script src="https://accounts.google.com/gsi/client" async defer></script> <!--Api google-->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="map"></div>
+
+    <div id="overlay"></div>
+
+    <div id="sidebar">
+        <button id="sidebarToggle" style="margin-top: 2vh" class="button" type="button">&#9776;</button>
+        <div id="sidebarContent" style="display: none;">
+            <h2>Zonas Tarifarias de la Comunidad de Madrid</h2>
+            <hr>
+            <button id="registerButton" data-div="registerBox" type="button" class="toggleButton">Registrarse</button>
+            <button id="loginButton" data-div="loginBox" type="button" class="toggleButton">Iniciar Sesión</button>
+        </div>
+        <div id="userContent" style="display:none;">
+            <h3 id="user_name"></h3>
+            <hr>
+            <h4>Historial</h4>
+            <ul id="searchHistory"></ul>
+            <button data-div="favoritesContainer" type="button" class="toggleButton">Ver favoritos</button>
+            <!--Este boton fue sacado de una página 'uiverse.io' es una libreria con UI open source-->
+            <button class="Btn" id="logoutButton">
+  
+                <div class="sign"><svg viewBox="0 0 512 512"><path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"></path></svg></div>
+                
+                <div class="text">Cerrar Sesión</div>
+            </button>
+        </div>
+    </div>
+
+    <div id="loginBox">
+        <div class="credentialsHeader">
+            <h2>Iniciar Sesión</h2>
+            <button id="cancelLogin" class="cancelButton" aria-label="Close">&times;</button>
+        </div>
+        <form id="loginForm">
+            <label for="loginEmail">Correo:</label>
+            <input type="email" id="loginEmail" required>
+
+            <label for="loginPassword">Contraseña:</label>
+            <input type="password" id="loginPassword" required>
+
+            <button type="submit" class="button">Iniciar Sesión</button>
+
+            <div id="google">
+                <div id="g_id_onload"
+                    data-client_id="233544665412-fd5rdd3j2i1jogput655qfdnfgn04dd6.apps.googleusercontent.com"
+                    data-callback="handleGoogleSignIn">
+                </div>
+                <div class="g_id_signin" data-type="standard" data-width="400"></div>
+            </div>
+        </form>
+    </div>
+
+    <div id="registerBox">
+        <div class="credentialsHeader">
+            <h2>Registrarse</h2>
+            <button id="cancelRegister" class="cancelButton" aria-label="Close">&times;</button>
+        </div>
+        <form id="registerForm">
+            <label for="registerName">Nombre de usuario:</label>
+            <input type="text" id="registerName" required>
+
+            <label for="registerEmail">Correo:</label>
+            <input type="email" id="registerEmail" required>
+
+            <label for="registerPassword">Contraseña:</label>
+            <input type="password" id="registerPassword" required>
+
+            <button type="submit" class="button">Registrarse</button>
+        </form>
+    </div>
+
+    <div id="favoritesContainer">
+        <div class="credentialsHeader">
+            <h2>Favoritos</h2>
+            <button class="cancelButton" aria-label="Close">&times;</button>
+        </div>
+        <ul id="favoritesUl"></ul>
+    </div>
+
+    <div id="markersContainer">
+        <button id="deleteMarkers" title="Borrar marcadores">&#x274C;</button>
+    </div>
+
+    <div id="polygonsContainer">
+        <button id="togglePolygons" title="Ocultar zonas">&#x1F4CD;</button>
+    </div>
+
+    <div id="statsButtonContainer">
+        <button data-div="statsContainer" title="Zonas/Municipios mas buscados" class="toggleButton">&#x1F4CA;</button>
+    </div>
+
+    <div id="statsContainer">
+        <div class="credentialsHeader">
+            <h2>Estadísticas</h2>
+            <button class="cancelButton" aria-label="Close">&times;</button>
+        </div>
+        <button id="cycleStats" type="button" class="button">Mostrando zonas</button>
+        <canvas id="chart"></canvas>
+    </div>
+
+    <script src="map.js"></script>
+    <script src="main.js"></script>
+
+</body>
+</html>

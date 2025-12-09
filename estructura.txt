@@ -1,0 +1,28 @@
+📂 proyectomapa
+├── 📂 api  
+│   ├── auth.php  
+│   ├── bookmarks.php  
+│   ├── config.php  
+│   ├── errors.log
+│   ├── google-auth.php
+│   ├── login.php  
+│   ├── logout.php  
+│   ├── register.php  
+│   ├── search_history.php  
+│   ├── search_log.php  
+│  
+├── 📂 public  
+│   ├── index.html  
+│   ├── madrid-level4.json  
+│   ├── main.js  
+│   ├── map.js  
+│   ├── style.css  
+│  
+├── 📂 sql  
+│   ├── ddl.sql  
+│  
+├── 📂 vendor  
+│  
+├── .env  
+├── composer.json  
+├── composer.lock 
